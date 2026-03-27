@@ -1,16 +1,33 @@
-ultralytics==8.1.0
+# Core YOLOv8 and Computer Vision
+ultralytics>=8.0.0
 torch>=2.0.0
 torchvision>=0.15.0
-opencv-python
-Pillow
-numpy
-pandas
-PyYAML
-fastapi
-uvicorn
-onnx
-onnxruntime
-tensorflow
-tqdm
-matplotlib
-seaborn
+opencv-python>=4.8.0
+Pillow>=10.0.0
+
+# API Framework
+fastapi>=0.104.0
+uvicorn>=0.24.0
+python-multipart>=0.0.6
+
+# Data Processing & ML
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0
+PyYAML>=6.0
+
+# Model Export & Inference
+onnx>=1.14.0
+onnxruntime>=1.16.0
+tensorflow>=2.13.0
+
+# Utilities
+tqdm>=4.66.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# Development (optional)
+pytest>=7.4.0
+black>=23.11.0

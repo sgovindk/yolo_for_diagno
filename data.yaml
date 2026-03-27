@@ -1,4 +1,4 @@
-path: ./dataset
+path: C:\GKS Files\new projects\yolo_for_diagno\dataset
 train: images/train
 val: images/val
 

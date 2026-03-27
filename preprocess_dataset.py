@@ -13,7 +13,6 @@ import os
 import shutil
 from pathlib import Path
 from sklearn.model_selection import train_test_split
-import random
 
 # Label mapping rules
 LABEL_MAPPING = {
@@ -36,6 +35,40 @@ CLASS_NAMES = {
     0: "burn_marks",
     1: "exposed_wire"
 }
+
+
+def find_label_file(img_path: Path, dataset_root: Path):
+    """
+    Find matching label file for an image across common YOLO layouts.
+
+    Supported layouts:
+    1) Same folder:            /any/path/image.jpg -> /any/path/image.txt
+    2) Roboflow split layout:  /split/images/image.jpg -> /split/labels/image.txt
+    3) Flat folders at root:   /images/image.jpg -> /labels/image.txt
+    """
+    # 1) Same folder as image
+    candidate = img_path.with_suffix(".txt")
+    if candidate.exists():
+        return candidate
+
+    parts = list(img_path.parts)
+
+    # 2) Replace /images/ with /labels/
+    if "images" in parts:
+        idx = parts.index("images")
+        rel_after_images = Path(*parts[idx + 1:]).with_suffix(".txt") if idx + 1 < len(parts) else None
+        if rel_after_images is not None:
+            labels_root = Path(*parts[:idx], "labels")
+            candidate = labels_root / rel_after_images
+            if candidate.exists():
+                return candidate
+
+    # 3) Fallback from dataset root /labels/<image_name>.txt
+    candidate = dataset_root / "labels" / f"{img_path.stem}.txt"
+    if candidate.exists():
+        return candidate
+
+    return None
 
 
 def normalize_label_file(label_path, label_format="names"):
@@ -131,8 +164,8 @@ def merge_datasets(dataset_dirs, output_dir="dataset"):
                 all_image_paths.append(img_path)
                 
                 # Find corresponding label file
-                label_path = img_path.with_suffix(".txt")
-                if label_path.exists():
+                label_path = find_label_file(img_path, dataset_path)
+                if label_path is not None:
                     all_label_paths.append((img_path, label_path))
     
     print(f"\n✅ Found {len(all_image_paths)} images and {len(all_label_paths)} label files")
@@ -221,6 +254,8 @@ names:
 if __name__ == "__main__":
     # Example usage - modify these paths to point to your datasets
     DATASET_DIRS = [
+        r"C:\GKS Files\new projects\frankenstein\dataset\Burnt Socket",
+        r"C:\GKS Files\new projects\frankenstein\dataset\Exposed_Wire"
         # Add your Kaggle dataset paths here
         # "path/to/dataset1",
         # "path/to/dataset2",

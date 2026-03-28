@@ -1,0 +1,31 @@
+# Python virtual environments
+venv/
+venv_tflite/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Training and export artifacts
+runs/
+tflite/
+
+# Large generated datasets
+dataset/
+
+# Notebook and editor artifacts
+.ipynb_checkpoints/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment files
+.env

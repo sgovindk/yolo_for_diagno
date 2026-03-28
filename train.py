@@ -8,8 +8,14 @@ Trains YOLOv8n model to detect:
 Exports model in ONNX and TFLite formats for inference.
 """
 
-from ultralytics import YOLO
 import os
+
+# Windows stability: avoid DataLoader pin-memory thread crashes
+# Must be set before importing ultralytics.
+if os.name == "nt":
+    os.environ["PIN_MEMORY"] = "False"
+
+from ultralytics import YOLO
 
 
 def train_model():
@@ -27,12 +33,20 @@ def train_model():
     print("   - Batch size: 16")
     print("   - Model: YOLOv8 Nano\n")
     
+    # Windows DataLoader stability fix:
+    # "Pin memory thread exited unexpectedly" / shared event errors are commonly caused
+    # by multiprocessing + pinned memory on some Windows setups.
+    workers = 0 if os.name == "nt" else 4
+    print(f"   - DataLoader workers: {workers}")
+    print(f"   - PIN_MEMORY: {os.environ.get('PIN_MEMORY', 'True')}")
+
     # Train the model
     results = model.train(
         data='data.yaml',           # Dataset config
         epochs=50,                  # Number of epochs
         imgsz=640,                  # Image size
         batch=16,                   # Batch size
+        workers=workers,            # DataLoader workers (Windows-safe)
         patience=10,                # Early stopping patience
         device=0,                   # GPU device (0 for first GPU, or CPU if no GPU)
         project='runs/detect',      # Project directory
